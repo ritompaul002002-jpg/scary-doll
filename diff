@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>She Sees You</title>
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: black;
+        overflow: hidden;
+        cursor: none;
+        font-family: 'Courier New', monospace;
+    }
+
+    .container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        position: relative;
+    }
+
+    .doll {
+        width: 300px;
+        animation: laugh 0.15s infinite alternate, flicker 3s infinite;
+        z-index: 2;
+    }
+
+    .eyes {
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        background: red;
+        border-radius: 50%;
+        top: 42%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        box-shadow: 40px 0 red;
+        z-index: 3;
+    }
+
+    @keyframes laugh {
+        0% { transform: translate(0, 0) rotate(0deg); }
+        50% { transform: translate(-3px, 3px) rotate(-1deg); }
+        100% { transform: translate(3px, -3px) rotate(1deg); }
+    }
+
+    @keyframes flicker {
+        0%, 100% { opacity: 1; }
+        96% { opacity: 0.2; }
+        97% { opacity: 1; }
+    }
+
+    .flash {
+        position: fixed;
+        inset: 0;
+        background: white;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 10;
+    }
+
+    .whisper {
+        position: absolute;
+        color: darkred;
+        font-size: 18px;
+        opacity: 0;
+        animation: fade 3s forwards;
+        z-index: 5;
+    }
+
+    @keyframes fade {
+        0% { opacity: 0; }
+        30% { opacity: 1; }
+        100% { opacity: 0; }
+    }
+
+    .jumpscare {
+        position: fixed;
+        inset: 0;
+        background: black;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 20;
+    }
+
+    .jumpscare img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        animation: zoom 0.3s forwards;
+    }
+
+    @keyframes zoom {
+        from { transform: scale(1); }
+        to { transform: scale(1.2); }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <img src="https://i.imgur.com/5QFQY9C.png" class="doll">
+    <div class="eyes" id="eyes"></div>
+</div>
+
+<div class="flash" id="flash"></div>
+
+<div class="jumpscare" id="jumpscare">
+    <img src="https://i.imgur.com/UH3IPXh.png">
+</div>
+
+<audio id="laugh" loop>
+    <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_8c3cba9a4b.mp3">
+</audio>
+
+<audio id="scream">
+    <source src="https://cdn.pixabay.com/audio/2022/10/16/audio_8f4b7b0c39.mp3">
+</audio>
+
+<script>
+    const eyes = document.getElementById("eyes");
+    const flash = document.getElementById("flash");
+    const laugh = document.getElementById("laugh");
+    const scream = document.getElementById("scream");
+    const jumpscare = document.getElementById("jumpscare");
+
+    document.body.addEventListener("mousemove", e => {
+        const x = (e.clientX / window.innerWidth - 0.5) * 10;
+        const y = (e.clientY / window.innerHeight - 0.5) * 10;
+        eyes.style.transform = `translate(${x}px, ${y}px)`;
+    });
+
+    document.body.addEventListener("click", () => {
+        laugh.play();
+    });
+
+    // Random flashes
+    setInterval(() => {
+        if (Math.random() > 0.7) {
+            flash.style.opacity = 0.8;
+            setTimeout(() => flash.style.opacity = 0, 100);
+        }
+    }, 1200);
+
+    // Whisper text
+    const whispers = [
+        "don't look away",
+        "she knows",
+        "behind you",
+        "why are you smiling?",
+        "too late"
+    ];
+
+    setInterval(() => {
+        const w = document.createElement("div");
+        w.className = "whisper";
+        w.innerText = whispers[Math.floor(Math.random() * whispers.length)];
+        w.style.left = Math.random() * 90 + "%";
+        w.style.top = Math.random() * 90 + "%";
+        document.body.appendChild(w);
+        setTimeout(() => w.remove(), 3000);
+    }, 2000);
+
+    // Jumpscare after 8 seconds
+    setTimeout(() => {
+        jumpscare.style.display = "flex";
+        scream.play();
+        setTimeout(() => jumpscare.style.display = "none", 1500);
+    }, 8000);
+</script>
+
+</body>
+</html>
